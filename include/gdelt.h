@@ -1,4 +1,5 @@
-#ifndef GDELT
+#ifndef GDELT_H
+#define GDELT_H
 
 #define _POSIX_C_SOURCE 200112L
 #define MAX_LINE_LENGTH 65536
@@ -24,6 +25,7 @@ typedef struct {
   char *url;
   Location *locations;
   int locations_size;
+  double distance;
 } GDELTNews;
 
 GDELTNews *gdelt_parsing(char *line);
