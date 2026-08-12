@@ -1,26 +1,30 @@
 #ifndef GDELT
 
+#define _POSIX_C_SOURCE 200112L
 #define MAX_LINE_LENGTH 65536
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "../include/csv.h"
+
 typedef struct {
-  char nome[128];
-  char pais[8];
+  int type;
+  char fullname[256];
+  char country_code[8];
+  char adm1_code[16];
   double latitude;
   double longitude;
+  char feature_id[64];
 } Location;
 
 typedef struct {
-  int id;
-  char url[512];
-  Location locations[20];
-  int location_entries;
+  char *id;
+  char *url;
+  Location *locations;
+  int locations_size;
 } GDELTNews;
-
-int read_line(FILE *stream, char *buffer, size_t max_size, int line_number);
 
 GDELTNews *gdelt_parsing(char *line);
 

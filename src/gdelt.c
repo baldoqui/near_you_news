@@ -1,63 +1,48 @@
 #include "../include/gdelt.h"
-#include <stdlib.h>
 
-int read_line(FILE *stream, char *buffer, size_t max_size, int line_number) {
-  if (fgets(buffer, max_size, stream) == NULL) {
-    return 0;
-  }
+Location location_parsing(char *location) {
+  Location loc = {0};
 
-  size_t len = strlen(buffer);
+  int matched = sscanf(location, "%d#%255[^#]#%7[^#]#%15[^#]#%lf#%lf#%63s",
+                       &loc.type, loc.fullname, loc.country_code, loc.adm1_code,
+                       &loc.latitude, &loc.longitude, loc.feature_id);
 
-  if (len == MAX_LINE_LENGTH - 1 && buffer[len - 1] != '\n' &&
-      buffer[len - 1] != '\r') {
-    fprintf(stderr,
-            "Fatal error: Line %d exceed the maximum buffer limit (%d "
-            "bytes).\n",
-            line_number, MAX_LINE_LENGTH);
-    return 2;
-  }
+  (void)matched;
 
-  return 1;
+  return loc;
 }
 
-char *get_column(char *line, int target_column) {
-  char *p = line;
-  int current_column = 0;
-
-  char *column_content = malloc(1024);
-  if (!column_content)
-    return NULL;
-
+void locations_parsing(char *locations, GDELTNews *gdelt_news) {
+  Location *locs = malloc(sizeof(Location) * 20);
   int i = 0;
 
-  while (*p != '\0') {
-    if (*p == '\t') {
-      if (current_column == target_column) {
-        column_content[i] = '\0';
-        return column_content;
-      }
-      current_column++;
-      i = 0;
-    } else {
-      if (i < 1023) {
-        column_content[i] = *p;
-        i++;
-      }
-    }
-    p++;
+  char *entry;
+  char *saveptr;
+
+  for (entry = strtok_r(locations, ";", &saveptr); entry != NULL;
+       entry = strtok_r(NULL, ";", &saveptr)) {
+
+    Location loc = location_parsing(entry);
+
+    locs[i] = loc;
+    i++;
   }
 
-  if (current_column == target_column) {
-    column_content[i] = '\0';
-    return column_content;
-  }
-
-  free(column_content);
-  return NULL;
+  gdelt_news->locations_size = i;
+  gdelt_news->locations = locs;
 }
 
 GDELTNews *gdelt_parsing(char *line) {
-  char *locations_raw = get_column(line, 9);
+  GDELTNews *gdelt_news = malloc(sizeof(GDELTNews));
 
-  printf("%s\n", locations_raw);
+  char *news_id = get_column(line, 0);
+  gdelt_news->id = news_id;
+
+  char *news_url = get_column(line, 4);
+  gdelt_news->url = news_url;
+
+  char *location_str = get_column(line, 9);
+  locations_parsing(location_str, gdelt_news);
+
+  return gdelt_news;
 }
