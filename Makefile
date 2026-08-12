@@ -2,6 +2,7 @@ TARGET = gdelt.out
 
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c99 -Iinclude -O3
+LDLIBS = -lm
 
 SRC_DIR = src
 OBJ_DIR = obj
@@ -14,7 +15,7 @@ all: $(BIN_DIR)/$(TARGET)
 
 $(BIN_DIR)/$(TARGET): $(OBJS)
 	@mkdir -p $(BIN_DIR)
-	$(CC) $(OBJS) -o $@
+	$(CC) $(OBJS) -o $@ $(LDLIBS)
 	@echo "Build concluído com sucesso: $@"
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
